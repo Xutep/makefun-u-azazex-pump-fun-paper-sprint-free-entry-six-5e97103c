@@ -33,7 +33,9 @@ const TRAIL_ARM_BPS = 5000; // trailing exit arms once +50%
 const TRAIL_DROP_BPS = 2000; // ...then a 20% fall from the peak sells
 const STALE_TRADES = 100; // sell if still under +20% after this many trades
 const STALE_PROFIT_BPS = 2000; // +20%
-const SLIPPAGE_BPS = 1000; // 10% slippage allowance on every order
+const SLIPPAGE_BPS = 1000; // 10% slippage allowance on buys
+const SELL_SLIPPAGE_BPS = 2000; // 20% on sells: exits fire during fast dumps,
+// where a tight band would reject the sell and leave the position stranded
 
 /** Per-mint tape, built only from events the harness delivered. */
 interface Tape {
@@ -107,7 +109,7 @@ await runBot({
       if (takeProfit || stopLoss || trailing || stale) {
         if (orders.length >= caps.max_orders_per_batch) break;
         if (free < tx) break; // need cash for the sell's tx fee
-        orders.push({ side: 'sell', mint, token_amount: pos.token_amount, max_slippage_bps: SLIPPAGE_BPS });
+        orders.push({ side: 'sell', mint, token_amount: pos.token_amount, max_slippage_bps: SELL_SLIPPAGE_BPS });
         free -= tx;
         peaks.delete(mint);
         entryTrades.delete(mint);
